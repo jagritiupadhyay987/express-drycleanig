@@ -1,0 +1,488 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Shop owner or staff member authenticated via Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Verified Google account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full display name shown inside the app."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "staff"],
+          "description": "Role-based access tier."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pending", "disabled"],
+          "description": "Account approval status controlled by the owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Saved dry cleaning customer keyed by normalized mobile digits for instant lookup.",
+      "type": "object",
+      "properties": {
+        "mobile": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9]{10,15}$",
+          "description": "Normalized mobile number digits matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Customer full name."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Customer pickup and delivery address."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional customer preferences or landmark notes."
+        },
+        "billCount": {
+          "type": "number",
+          "description": "Total number of bills recorded for this customer."
+        },
+        "totalSpent": {
+          "type": "number",
+          "description": "Cumulative bill total excluding cancelled bills."
+        },
+        "totalDue": {
+          "type": "number",
+          "description": "Cumulative unpaid balance excluding cancelled bills."
+        },
+        "lastBillDate": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "ISO YYYY-MM-DD date of the most recent bill or empty string."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the staff/owner who created this customer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "mobile",
+        "name",
+        "address",
+        "notes",
+        "billCount",
+        "totalSpent",
+        "totalDue",
+        "lastBillDate",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GarmentRate": {
+      "title": "Garment Rate",
+      "description": "Editable garment pricing catalog for Dry Clean, Wash, and Press.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Garment display name."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Everyday", "Formal", "Ethnic", "Winter", "Home", "Other"],
+          "description": "Garment category."
+        },
+        "rateDryClean": {
+          "type": "number",
+          "description": "Price in INR for Dry Clean."
+        },
+        "rateWash": {
+          "type": "number",
+          "description": "Price in INR for Wash."
+        },
+        "ratePress": {
+          "type": "number",
+          "description": "Price in INR for Press."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the garment appears in active rate suggestions."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the staff/owner who last updated this rate."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "rateDryClean",
+        "rateWash",
+        "ratePress",
+        "isActive",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Counter": {
+      "title": "Sequence Counter",
+      "description": "Monotonic sequence counter ensuring bill numbers start at 10203 and are never reused.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "Last allocated bill number (starts at 10203 on first bill)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when counter was last incremented."
+        }
+      },
+      "required": ["value", "updatedAt"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Dry cleaning bill header and mathematically validated totals, keyed by billNumber.",
+      "type": "object",
+      "properties": {
+        "billNumber": {
+          "type": "number",
+          "description": "Unique monotonic bill number starting at 10203."
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9]{10,15}$",
+          "description": "Reference ID in customers collection."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot of customer name at billing time."
+        },
+        "customerMobile": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9]{10,15}$",
+          "description": "Snapshot of customer mobile digits at billing time."
+        },
+        "customerAddress": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Snapshot of customer address at billing time."
+        },
+        "billDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Bill date in YYYY-MM-DD format."
+        },
+        "deliveryDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Promised delivery date in YYYY-MM-DD format."
+        },
+        "deliverySlot": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Optional slot field (kept empty per shop preference)."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Sum of all line item amounts."
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["amount", "percent"],
+          "description": "Discount mode (defaults to fixed amount)."
+        },
+        "discountValue": {
+          "type": "number",
+          "description": "Entered discount value."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Calculated discount amount in INR."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Grand total equal to subtotal minus discountAmount."
+        },
+        "amountPaid": {
+          "type": "number",
+          "description": "Total amount collected so far."
+        },
+        "balanceDue": {
+          "type": "number",
+          "description": "Remaining due equal to totalAmount minus amountPaid."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "unpaid", "partial"],
+          "description": "Payment state derived from amountPaid and balanceDue."
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["pending", "processing", "ready", "delivered", "cancelled"],
+          "description": "Fulfillment status of the order."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional handling notes."
+        },
+        "itemCount": {
+          "type": "number",
+          "description": "Number of line items in the items subcollection."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the staff/owner who created the bill."
+        },
+        "createdByName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name of creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "billNumber",
+        "customerId",
+        "customerName",
+        "customerMobile",
+        "customerAddress",
+        "billDate",
+        "deliveryDate",
+        "deliverySlot",
+        "subtotal",
+        "discountType",
+        "discountValue",
+        "discountAmount",
+        "totalAmount",
+        "amountPaid",
+        "balanceDue",
+        "paymentStatus",
+        "orderStatus",
+        "notes",
+        "itemCount",
+        "createdBy",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BillItem": {
+      "title": "Bill Line Item",
+      "description": "Single garment line item stored in the bill's items subcollection.",
+      "type": "object",
+      "properties": {
+        "billId": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]+$",
+          "description": "Parent bill ID."
+        },
+        "serialNo": {
+          "type": "number",
+          "description": "1-based row number on the bill."
+        },
+        "garmentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Garment name."
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": ["dry_clean", "wash", "press"],
+          "description": "Service type."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity (greater than 0)."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Unit rate in INR."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Line total equal to quantity multiplied by rate."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of bill creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": [
+        "billId",
+        "serialNo",
+        "garmentName",
+        "serviceType",
+        "quantity",
+        "rate",
+        "amount",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "Payment": {
+      "title": "Bill Payment",
+      "description": "Immutable payment receipt stored in the bill's payments subcollection.",
+      "type": "object",
+      "properties": {
+        "billId": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]+$",
+          "description": "Parent bill ID."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive amount paid in INR."
+        },
+        "method": {
+          "type": "string",
+          "enum": ["cash", "upi", "card", "bank"],
+          "description": "Payment mode."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional payment reference or note."
+        },
+        "recordedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of user who recorded payment."
+        },
+        "recordedByName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name of user who recorded payment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when payment was recorded."
+        }
+      },
+      "required": ["billId", "amount", "method", "note", "recordedBy", "recordedByName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Shop owner and staff accounts with approval status."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customers keyed by normalized mobile digits."
+    },
+    "/garment_rates/{rateId}": {
+      "schema": { "$ref": "#/entities/GarmentRate" },
+      "description": "Editable garment rate list."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/Counter" },
+      "description": "Monotonic sequence counter (bill_number starts at 10203)."
+    },
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Bills keyed by numeric billNumber string."
+    },
+    "/bills/{billId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/BillItem" },
+      "description": "Garment line items belonging to a bill."
+    },
+    "/bills/{billId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Immutable payment entries recorded against a bill."
+    }
+  }
+}

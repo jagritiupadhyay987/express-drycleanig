@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" width="640" height="310">
+  <rect width="640" height="310" fill="none" />
+
+  <!-- Hanger hook curving up and right from the top center of the arc -->
+  <path
+    d="M362 96 C362 66 376 42 400 32 C422 23 444 35 444 55 C444 70 434 79 422 81"
+    fill="none"
+    stroke="#C81E1E"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Curved red hanger / clock arc -->
+  <path
+    d="M112 162 C164 114 256 88 358 92 C452 96 520 132 544 196"
+    fill="none"
+    stroke="#C81E1E"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Six clock-dial tick marks along the inner edge of the arc -->
+  <g stroke="#C81E1E" stroke-width="8" stroke-linecap="round">
+    <line x1="138" y1="146" x2="147" y2="164" />
+    <line x1="210" y1="116" x2="215" y2="135" />
+    <line x1="292" y1="98" x2="292" y2="117" />
+    <line x1="398" y1="100" x2="392" y2="119" />
+    <line x1="484" y1="128" x2="470" y2="143" />
+    <line x1="534" y1="176" x2="516" y2="181" />
+  </g>
+
+  <!-- Two thick rounded clock hands pointing up-left and up-right -->
+  <g stroke="#C81E1E" stroke-width="15" stroke-linecap="round">
+    <line x1="312" y1="224" x2="298" y2="146" />
+    <line x1="322" y1="224" x2="416" y2="142" />
+  </g>
+
+  <!-- Brand lettering: "New" tilted above left, "EXPRESS DRY CLEANING" below -->
+  <text
+    x="26"
+    y="236"
+    fill="#1F1F23"
+    font-family="Liberation Sans, Arial, Helvetica, sans-serif"
+    font-weight="800"
+    font-style="italic"
+    font-size="44"
+    letter-spacing="-0.5"
+    transform="rotate(-4 26 236)"
+  >New</text>
+
+  <text
+    x="52"
+    y="286"
+    fill="#1F1F23"
+    font-family="Liberation Sans, Arial, Helvetica, sans-serif"
+    font-weight="800"
+    font-style="italic"
+    font-size="47"
+    letter-spacing="0.4"
+  >EXPRESS DRY CLEANING</text>
+</svg>

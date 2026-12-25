@@ -1,0 +1,6 @@
+{
+  "name": "New Express Dry Cleaning",
+  "description": "Online billing, customer management, garment rate list, printable PDF bills, and revenue dashboard for New Express Dry Cleaning, Gurugram.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
